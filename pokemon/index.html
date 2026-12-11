@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis cartas Pokémon</title>
+<meta name="theme-color" content="#e3350d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#e3350d;--red2:#b8270a;--yel:#ffcb05;--blue:#2a75bb;--navy:#1d2c5e;--bg:#fff7e0;--card:#fff;--ink:#1d2c5e;--mute:#6b7699;--line:#f0e2b6;--ok:#2e9e5b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;box-shadow:0 3px 0 var(--red2)}
+header h1{font-size:24px;line-height:1.05;margin:0;flex:1;font-weight:700}
+header .ball{width:36px;height:36px;flex:none}
+.hbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.hbtn svg{width:24px;height:24px}
+main{max-width:900px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:3px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--mute)}
+nav.tabs svg{width:28px;height:28px}
+nav.tabs button[aria-current=true]{color:var(--red)}
+.view{display:none}.view.on{display:block}
+h2{font-size:28px;line-height:1.1;margin:4px 0 12px}
+h3{font-size:20px;margin:22px 0 10px}
+p{margin:0 0 10px}
+.muted{color:var(--mute)}
+.big{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;border-radius:22px;background:var(--yel);color:var(--navy);font-size:24px;font-weight:700;box-shadow:0 5px 0 #d9a800;margin:6px 0 14px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a800}
+.big svg{width:38px;height:38px}
+.btn{min-height:44px;padding:8px 16px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.red{background:var(--red)}
+.btn.ok{background:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{display:flex;gap:8px;margin:6px 0 12px}
+.search input{flex:1;font-size:17px;min-height:50px;border-radius:14px;border:2px solid var(--line);padding:0 14px;background:#fff}
+.search input:focus{border-color:var(--blue);outline:none}
+.panel{background:#fff;border-radius:20px;padding:14px;border:2px solid var(--line);margin-bottom:14px}
+.photo{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.photo img{width:110px;border-radius:10px;aspect-ratio:63/88;object-fit:cover;background:#eee}
+.bar{height:14px;border-radius:9px;background:#f3ead0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.c{position:relative;display:block;text-align:center;font-size:13px;line-height:1.2}
+.c .im{display:block;width:100%;aspect-ratio:63/88;border-radius:8px;background:#efe6cc center/cover;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.c img{width:100%;height:100%;object-fit:cover;display:block}
+.c .nm{display:block;margin-top:4px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c .n{position:absolute;top:4px;left:4px;background:rgba(29,44,94,.85);color:#fff;border-radius:7px;padding:1px 6px;font-size:12px}
+.c .x{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:12px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:700;font-size:14px;border:2px solid #fff}
+.c.miss .im{filter:grayscale(1) opacity(.35)}
+.c.miss .nm{color:var(--mute)}
+.c .ph{display:grid;place-items:center;height:100%;padding:6px;font-size:12px;color:var(--mute)}
+.pick .im{outline:4px solid transparent}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;border-radius:20px;background:#fff;border:2px solid var(--line);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--blue);color:#fff;border-radius:18px;padding:10px;text-align:center}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{font-size:14px}
+.set{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.set img{width:72px;height:40px;object-fit:contain}
+.set .lg{width:72px;height:40px;display:grid;place-items:center;background:#f3ead0;border-radius:8px;font-size:12px;color:var(--mute)}
+.set b{display:block;font-weight:600;line-height:1.2}
+.set small{color:var(--mute)}
+.set .pc{font-weight:700;color:var(--ok);font-size:18px}
+.sethead{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
+.sethead img{max-height:70px;max-width:220px;object-fit:contain}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;color:var(--blue)}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+.empty svg{width:90px;height:90px;opacity:.5}
+dialog{border:0;border-radius:24px;padding:0;max-width:min(420px,94vw);width:100%;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(29,44,94,.6)}
+.dlg{padding:16px}
+.dlg .bigimg{width:100%;max-width:300px;display:block;margin:0 auto 12px;border-radius:12px;aspect-ratio:63/88;object-fit:contain;background:#efe6cc}
+.dlg h3{margin:0 0 4px;font-size:24px}
+.cnt{display:flex;align-items:center;gap:14px;justify-content:center;margin:12px 0}
+.cnt button{width:54px;height:54px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;font-weight:700;line-height:1}
+.cnt b{font-size:32px;min-width:50px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:16px;font-weight:600;opacity:0;transition:.25s;z-index:50;max-width:90vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.spin{width:22px;height:22px;border:3px solid #ddd;border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.more{display:block;margin:14px auto}
+.hidden{display:none!important}
+.tip{background:#e8f1fb;border-radius:14px;padding:10px 12px;font-size:15px;margin:8px 0 14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#1d2c5e" stroke-width="3"/><path d="M2 20a18 18 0 0 1 36 0z" fill="#ffcb05" stroke="#1d2c5e" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#1d2c5e" stroke-width="3"/></svg>
+  <h1>Mis cartas Pokémon</h1>
+  <button class="hbtn" id="openBackup" aria-label="Copia de seguridad"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></button>
+</header>
+
+<main>
+  <!-- ESCANEAR -->
+  <section class="view on" id="v-scan">
+    <h2>¡Sumá una carta!</h2>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <button class="big" id="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Sacar foto a la carta</button>
+    <p class="tip">Poné la carta derecha, sobre la mesa y con buena luz. Que se vea bien el nombre de arriba y el número de abajo (por ejemplo <b>025/198</b>).</p>
+
+    <div id="scanBox" class="hidden">
+      <div class="panel photo">
+        <img id="shot" alt="Foto de la carta">
+        <div>
+          <p id="scanMsg"><span class="spin"></span> Mirando la carta…</p>
+          <div class="bar"><i id="scanBar" style="width:0"></i></div>
+          <p class="muted" id="scanRead" style="margin-top:8px;font-size:14px"></p>
+        </div>
+      </div>
+      <div id="scanRes"></div>
+    </div>
+
+    <h3>O buscala por nombre</h3>
+    <form class="search" id="sForm"><input id="sInput" type="search" placeholder="Ej: Pikachu" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Buscar</button></form>
+    <div id="sRes"></div>
+  </section>
+
+  <!-- ÁLBUM -->
+  <section class="view" id="v-album">
+    <h2>Mi álbum</h2>
+    <div class="stats" id="stats"></div>
+    <form class="search" id="aForm" onsubmit="return false"><input id="aInput" type="search" placeholder="Buscar en mi álbum" autocomplete="off"></form>
+    <div id="album"></div>
+  </section>
+
+  <!-- COLECCIONES -->
+  <section class="view" id="v-sets">
+    <div id="setsList">
+      <h2>Colecciones</h2>
+      <p class="muted">Tocá una colección para ver qué cartas tenés y cuáles te faltan.</p>
+      <div id="mySets"></div>
+      <h3>Todas las colecciones</h3>
+      <form class="search" onsubmit="return false"><input id="setQ" type="search" placeholder="Buscar colección (ej: Escarlata)" autocomplete="off"></form>
+      <div id="allSets"></div>
+    </div>
+    <div id="setView" class="hidden"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Secciones">
+  <button data-v="scan" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Escanear</button>
+  <button data-v="album"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="7" height="9" rx="1.5"/><rect x="14" y="4" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="18" height="5" rx="1.5"/></svg>Mi álbum</button>
+  <button data-v="sets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M19 16v4M17 18h4"/></svg>Colecciones</button>
+</nav>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+<script>
+{
+const API = 'https://api.tcgdex.net/v2/';
+const KEY = 'pkcol_v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const pad2 = n => String(n).padStart(2, '0');
+const fecha = t => { const d = new Date(t); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const numOf = l => parseInt(String(l).replace(/\D/g, ''), 10);
+
+/* ---------- guardado ---------- */
+let col = {};
+try { col = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { col = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(col)); } catch (e) { toast('No se pudo guardar en el celular'); } };
+
+/* ---------- datos (TCGdex) ---------- */
+const mem = new Map();
+async function get(lang, path) {
+  const k = lang + '/' + path;
+  if (mem.has(k)) return mem.get(k);
+  const p = fetch(API + k).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  mem.set(k, p);
+  p.catch(() => mem.delete(k));
+  return p;
+}
+const isPocket = id => /^(A\d|B\d|P-A|P-B)/.test(id);
+let setsCache = null;
+async function allSets() {
+  if (setsCache) return setsCache;
+  try {
+    const c = JSON.parse(localStorage.getItem('pk_sets') || 'null');
+    if (c && Date.now() - c.t < 3 * 864e5) return setsCache = c.d;
+  } catch (e) {}
+  const [es, en] = await Promise.all([get('es', 'sets').catch(() => []), get('en', 'sets').catch(() => [])]);
+  const byId = new Map();
+  for (const s of en) if (!isPocket(s.id)) byId.set(s.id, {...s, lang: 'en'});
+  for (const s of es) if (!isPocket(s.id)) byId.set(s.id, {...s, lang: 'es', enName: byId.get(s.id)?.name});
+  const order = [...en.map(s => s.id), ...es.map(s => s.id)];
+  const seen = new Set();
+  const d = order.filter(id => byId.has(id) && !seen.has(id) && seen.add(id)).map(id => byId.get(id)).reverse();
+  if (!d.length) throw new Error('sin datos');
+  try { localStorage.setItem('pk_sets', JSON.stringify({t: Date.now(), d})); } catch (e) {}
+  return setsCache = d;
+}
+async function setDetail(id) {
+  const sets = await allSets();
+  const s = sets.find(x => x.id === id);
+  const lang = s?.lang || 'es';
+  const d = await get(lang, 'sets/' + encodeURIComponent(id)).catch(() => get(lang === 'es' ? 'en' : 'es', 'sets/' + encodeURIComponent(id)));
+  d.lang = d.lang || lang;
+  return d;
+}
+function imgUrl(card, q = 'low', setLike) {
+  if (card.image) return card.image + '/' + q + '.webp';
+  const sid = card.set?.id || setLike?.id || String(card.id).replace(/-[^-]+$/, '');
+  const serie = setLike?.serie?.id || card.set?.serie?.id;
+  if (serie) return `https://assets.tcgdex.net/en/${serie}/${sid}/${card.localId}/${q}.webp`;
+  return '';
+}
+// si la imagen en español no existe, prueba la versión en inglés
+window.pkImgErr = img => {
+  if (img.src.includes('/es/')) { img.src = img.src.replace('/es/', '/en/'); return; }
+  const box = img.parentElement; img.remove();
+  box.innerHTML = '<span class="ph">Sin foto</span>';
+};
+const imgTag = (src, alt) => src ? `<img loading="lazy" src="${esc(src)}" alt="${esc(alt)}" onerror="pkImgErr(this)">` : '<span class="ph">Sin foto</span>';
+
+async function cardFull(id) {
+  return get('es', 'cards/' + encodeURIComponent(id)).catch(() => get('en', 'cards/' + encodeURIComponent(id)));
+}
+
+/* ---------- colección ---------- */
+async function addCard(brief, setLike) {
+  const id = brief.id;
+  if (col[id]) { col[id].count++; save(); toast(`¡Otra ${col[id].name}! Ya tenés ${col[id].count}`); refreshAll(); return; }
+  let c = brief;
+  try { c = await cardFull(id); } catch (e) {}
+  const s = c.set || setLike || {};
+  col[id] = {
+    id, name: c.name || brief.name, localId: c.localId || brief.localId,
+    img: imgUrl(c, 'low', setLike) || imgUrl(brief, 'low', setLike),
+    big: imgUrl(c, 'high', setLike) || imgUrl(brief, 'high', setLike),
+    rarity: c.rarity || '',
+    set: {id: s.id || String(id).replace(/-[^-]+$/, ''), name: s.name || '', logo: s.logo || '', total: s.cardCount?.total || 0, official: s.cardCount?.official || 0},
+    count: 1, added: Date.now()
+  };
+  save();
+  toast(`¡${col[id].name} atrapada!`);
+  refreshAll();
+}
+function setCount(id, n) {
+  if (!col[id]) return;
+  if (n <= 0) { const nm = col[id].name; delete col[id]; toast(`Quitaste ${nm}`); }
+  else col[id].count = n;
+  save(); refreshAll();
+}
+
+/* ---------- interfaz general ---------- */
+let tt;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+function show(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
+  if (v === 'album') renderAlbum();
+  if (v === 'sets') renderSets();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+function refreshAll() {
+  if ($('#v-album').classList.contains('on')) renderAlbum();
+  if ($('#v-sets').classList.contains('on')) { if (openSet) renderSetView(); else renderSets(); }
+}
+const offlineMsg = '<p class="empty">No pude conectarme. Revisá que haya internet y probá de nuevo.</p>';
+
+/* tarjeta de resultado para elegir */
+const picks = {};
+function pickGrid(cards, setLike, key) {
+  picks[key] = cards.map(c => ({c, s: setLike || c._set}));
+  return '<div class="grid">' + cards.map((c, i) => {
+    const have = col[c.id];
+    return `<button class="c pick" data-pick="${key}:${i}" aria-label="Agregar ${esc(c.name)}">
+      <span class="im">${imgTag(imgUrl(c, 'low', setLike || c._set), c.name)}</span>
+      ${have ? `<span class="x">${have.count}</span>` : ''}
+      <span class="nm">${esc(c.name)}</span><span class="muted">#${esc(c.localId)}${c._setName ? ' · ' + esc(c._setName) : ''}</span></button>`;
+  }).join('') + '</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  const [k, i] = b.dataset.pick.split(':');
+  const {c, s} = (picks[k] || [])[+i] || {};
+  if (c) confirmAdd(c, s);
+});
+function confirmAdd(c, s) {
+  const have = col[c.id];
+  openDlg(`<img class="bigimg" src="${esc(imgUrl(c, 'high', s))}" alt="${esc(c.name)}" onerror="pkImgErr(this)">
+    <h3>${esc(c.name)}</h3><p class="muted">Número ${esc(c.localId)}${c._setName ? ' · ' + esc(c._setName) : ''}</p>
+    ${have ? `<p>Ya tenés ${have.count} de esta.</p>` : ''}
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ok" id="yes" style="font-size:20px;min-height:56px">${have ? '¡Sumar otra!' : '¡Es esta! Agregar'}</button><button class="btn alt" id="no">No es</button></div>`);
+  $('#yes').onclick = async () => { $('#yes').disabled = true; await addCard(c, s); closeDlg(); };
+  $('#no').onclick = closeDlg;
+}
+const dlg = $('#dlg');
+function openDlg(h) { $('#dlgBody').innerHTML = h; if (!dlg.open) dlg.showModal(); }
+function closeDlg() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
+
+/* ---------- búsqueda por nombre ---------- */
+async function searchName(q) {
+  q = q.trim();
+  if (q.length < 2) return [];
+  const p = 'cards?name=' + encodeURIComponent(q) + '&pagination:itemsPerPage=60';
+  const [es, en] = await Promise.all([get('es', p).catch(() => []), get('en', p).catch(() => [])]);
+  const map = new Map();
+  for (const c of en) map.set(c.id, c);
+  for (const c of es) map.set(c.id, c);
+  const sets = await allSets().catch(() => []);
+  const pos = new Map(sets.map((s, i) => [s.id, i]));
+  const sname = new Map(sets.map(s => [s.id, s.name]));
+  return [...map.values()].filter(c => !isPocket(c.id)).map(c => {
+    const sid = String(c.id).replace(/-[^-]+$/, '');
+    return {...c, _sid: sid, _setName: sname.get(sid) || ''};
+  }).sort((a, b) => (pos.get(a._sid) ?? 999) - (pos.get(b._sid) ?? 999));
+}
+let sMax = 24, sLast = [];
+$('#sForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#sInput').value;
+  $('#sInput').blur();
+  $('#sRes').innerHTML = '<p><span class="spin"></span> Buscando…</p>';
+  try {
+    sLast = await searchName(q); sMax = 24; renderSearch();
+  } catch (err) { $('#sRes').innerHTML = offlineMsg; }
+});
+function renderSearch() {
+  if (!sLast.length) { $('#sRes').innerHTML = '<p class="empty">No encontré cartas con ese nombre. Probá escribirlo distinto.</p>'; return; }
+  $('#sRes').innerHTML = `<p class="muted">Encontré ${sLast.length}. Tocá la que se parece a la tuya.</p>` + pickGrid(sLast.slice(0, sMax), null, 's') +
+    (sLast.length > sMax ? '<button class="btn alt more" id="sMore">Ver más</button>' : '');
+  const m = $('#sMore'); if (m) m.onclick = () => { sMax += 24; renderSearch(); };
+}
+
+/* ---------- escaneo (foto + lectura de texto) ---------- */
+$('#shoot').addEventListener('click', () => $('#cam').click());
+$('#cam').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) scan(f); });
+let worker = null, onProg = () => {};
+async function getWorker(onp) {
+  onProg = onp;
+  if (!window.Tesseract) {
+    for (let i = 0; i < 50 && !window.Tesseract; i++) await new Promise(r => setTimeout(r, 200));
+    if (!window.Tesseract) throw new Error('sin lector');
+  }
+  if (!worker) worker = await Tesseract.createWorker('eng', 1, {logger: m => { if (m.status === 'recognizing text') onProg(m.progress); }});
+  return worker;
+}
+function loadImg(file) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+}
+function toCanvas(img, sx, sy, sw, sh, maxW) {
+  const k = Math.min(1, maxW / sw) * (sw < 700 ? 2 : 1);
+  const c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  const x = c.getContext('2d');
+  x.filter = 'grayscale(1) contrast(1.4)';
+  x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+const STOP = new Set(['basic', 'basico', 'stage', 'fase', 'pokemon', 'trainer', 'entrenador', 'weakness', 'debilidad', 'resistance', 'resistencia', 'retreat', 'retirada', 'illus', 'ability', 'habilidad', 'evolves', 'evoluciona', 'damage', 'dano', 'energy', 'energia', 'attack', 'ataque', 'from', 'your', 'this', 'that', 'with', 'each', 'card', 'carta', 'cartas', 'turn', 'turno', 'opponent', 'rival', 'bench', 'banca', 'active', 'activo', 'flip', 'coin', 'moneda', 'heads', 'cara', 'discard', 'descarta', 'pokémon', 'tera', 'item', 'objeto', 'supporter', 'partidario', 'stadium', 'estadio', 'nintendo', 'creatures', 'game', 'freak', 'rule', 'regla']);
+function nameTokens(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6);
+  const out = [];
+  for (const l of lines) for (const w of l.split(/[^A-Za-zÁÉÍÓÚáéíóúÑñ'.-]+/)) {
+    const n = norm(w);
+    if (n.length >= 4 && /^[A-ZÁÉÍÓÚÑ]/.test(w) && !STOP.has(n) && !out.includes(w)) out.push(w);
+  }
+  return out.slice(0, 4);
+}
+async function scan(file) {
+  $('#scanBox').classList.remove('hidden');
+  $('#scanRes').innerHTML = '';
+  $('#scanRead').textContent = '';
+  const msg = t => $('#scanMsg').innerHTML = t;
+  const bar = p => $('#scanBar').style.width = Math.round(p * 100) + '%';
+  bar(0); msg('<span class="spin"></span> Mirando la carta…');
+  let img;
+  try { img = await loadImg(file); } catch (e) { msg('No pude abrir la foto. Probá sacarla de nuevo.'); return; }
+  $('#shot').src = img.src;
+  $('#scanBox').scrollIntoView({behavior: 'smooth', block: 'start'});
+  let full = '', foot = '';
+  try {
+    let stage = 0;
+    const w = await getWorker(p => bar(stage * 0.5 + p * 0.5));
+    const W = img.naturalWidth, H = img.naturalHeight;
+    msg('<span class="spin"></span> Leyendo el nombre…');
+    full = (await w.recognize(toCanvas(img, 0, 0, W, H, 1400))).data.text;
+    stage = 1;
+    msg('<span class="spin"></span> Leyendo el número…');
+    const fy = Math.round(H * 0.78);
+    foot = (await w.recognize(toCanvas(img, 0, fy, W, H - fy, 1400))).data.text;
+    bar(1);
+  } catch (e) {
+    msg('No pude leer la foto (¿hay internet?). Buscala por nombre acá abajo.');
+    $('#sInput').focus();
+    return;
+  }
+  const all = full + '\n' + foot;
+  const m = (foot.match(/(\d{1,3})\s*\/\s*(\d{2,3})/) || all.match(/(\d{1,3})\s*\/\s*(\d{2,3})/));
+  const num = m ? +m[1] : null, tot = m ? +m[2] : null;
+  const toks = nameTokens(full);
+  $('#scanRead').textContent = 'Leí: ' + (toks.length ? toks.join(', ') : 'ningún nombre') + (m ? ` · número ${num}/${tot}` : '');
+  msg('<span class="spin"></span> Buscando cuál es…');
+  try {
+    const cands = await findCandidates(all, toks, num, tot);
+    bar(1);
+    if (!cands.length) {
+      msg('<b>No la reconocí.</b>');
+      $('#scanRes').innerHTML = '<p>Escribí el nombre del Pokémon acá abajo y elegí la carta que más se parezca.</p>';
+      if (toks[0]) { $('#sInput').value = toks[0]; }
+      return;
+    }
+    msg(cands[0]._score >= 5 ? '<b>¡Creo que es esta!</b>' : '<b>¿Es alguna de estas?</b>');
+    $('#scanRes').innerHTML = '<p class="muted">Tocá tu carta para agregarla. Si no está, buscala por nombre acá abajo.</p>' + pickGrid(cands, null, 'scan');
+  } catch (e) {
+    msg('No pude conectarme para buscarla. Revisá internet y probá de nuevo.');
+  }
+}
+async function findCandidates(text, toks, num, tot) {
+  const T = norm(text);
+  const found = new Map();
+  const sets = await allSets();
+  const sname = new Map(sets.map(s => [s.id, s.name]));
+  const add = (c, pts, s) => {
+    const cur = found.get(c.id) || {...c, _score: 0, _set: s, _setName: s?.name || sname.get(String(c.id).replace(/-[^-]+$/, '')) || ''};
+    cur._score += pts; found.set(c.id, cur);
+  };
+  // 1) por número: colecciones con ese total de cartas
+  if (num && tot) {
+    const ss = sets.filter(s => s.cardCount?.official === tot || s.cardCount?.total === tot).slice(0, 8);
+    const det = await Promise.all(ss.map(s => setDetail(s.id).catch(() => null)));
+    for (const d of det) if (d) for (const c of d.cards || []) if (numOf(c.localId) === num) add(c, 2, d);
+  }
+  // 2) por nombre leído
+  const lists = await Promise.all(toks.map(t => searchName(t).catch(() => [])));
+  lists.forEach(list => {
+    for (const c of list.slice(0, 80)) {
+      if (!T.includes(norm(c.name).slice(0, 5))) continue;
+      add(c, 1);
+      if (num && numOf(c.localId) === num) add(c, 2);
+    }
+  });
+  // bonus si el nombre completo aparece en la foto
+  for (const c of found.values()) {
+    const n = norm(c.name);
+    if (n.length >= 3 && T.includes(n)) c._score += 3;
+  }
+  return [...found.values()].sort((a, b) => b._score - a._score).slice(0, 12);
+}
+
+/* ---------- álbum ---------- */
+function renderAlbum() {
+  const cards = Object.values(col);
+  const total = cards.reduce((a, c) => a + c.count, 0);
+  const nsets = new Set(cards.map(c => c.set.id)).size;
+  $('#stats').innerHTML = `<div class="stat"><b>${total}</b><span>cartas</span></div><div class="stat" style="background:var(--red)"><b>${cards.length}</b><span>distintas</span></div><div class="stat" style="background:var(--navy)"><b>${nsets}</b><span>colecciones</span></div>`;
+  if (!cards.length) {
+    $('#album').innerHTML = `<div class="empty"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#1d2c5e" stroke-width="2"/><path d="M2 20a18 18 0 0 1 36 0z" fill="#e3350d" stroke="#1d2c5e" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#1d2c5e" stroke-width="2"/></svg><p>Tu álbum está vacío.<br>¡Sacale foto a tu primera carta!</p><button class="btn red" id="goScan">Sumar una carta</button></div>`;
+    $('#goScan').onclick = () => show('scan');
+    return;
+  }
+  const q = norm($('#aInput').value);
+  const groups = new Map();
+  for (const c of cards) {
+    if (q && !norm(c.name).includes(q)) continue;
+    if (!groups.has(c.set.id)) groups.set(c.set.id, []);
+    groups.get(c.set.id).push(c);
+  }
+  if (!groups.size) { $('#album').innerHTML = '<p class="empty">No tenés cartas con ese nombre.</p>'; return; }
+  $('#album').innerHTML = [...groups.values()].map(list => {
+    list.sort((a, b) => numOf(a.localId) - numOf(b.localId));
+    const s = list[0].set;
+    return `<h3>${esc(s.name || s.id)} <small class="muted">(${list.length})</small></h3><div class="grid">` + list.map(c =>
+      `<button class="c" data-own="${esc(c.id)}" aria-label="${esc(c.name)}"><span class="im">${imgTag(c.img, c.name)}</span><span class="n">#${esc(c.localId)}</span>${c.count > 1 ? `<span class="x">${c.count}</span>` : ''}<span class="nm">${esc(c.name)}</span></button>`).join('') + '</div>';
+  }).join('');
+}
+$('#aInput').addEventListener('input', renderAlbum);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-own]');
+  if (b) ownDlg(b.dataset.own);
+});
+function ownDlg(id) {
+  const c = col[id];
+  if (!c) return;
+  openDlg(`<img class="bigimg" src="${esc(c.big || c.img)}" alt="${esc(c.name)}" onerror="pkImgErr(this)">
+    <h3>${esc(c.name)}</h3><p class="muted">${esc(c.set.name)} · número ${esc(c.localId)}${c.rarity ? ' · ' + esc(c.rarity) : ''}<br>La agregaste el ${fecha(c.added)}</p>
+    <p style="text-align:center;margin:10px 0 0;font-weight:600">¿Cuántas tenés?</p>
+    <div class="cnt"><button id="minus" aria-label="Una menos">−</button><b id="cntN">${c.count}</b><button id="plus" aria-label="Una más">+</button></div>
+    <div class="row" style="justify-content:space-between"><button class="btn alt" id="del" style="border-color:var(--red);color:var(--red)">Quitar del álbum</button><button class="btn" id="ok">Listo</button></div>`);
+  $('#plus').onclick = () => { setCount(id, col[id].count + 1); $('#cntN').textContent = col[id].count; };
+  $('#minus').onclick = () => { if (col[id].count > 1) { setCount(id, col[id].count - 1); $('#cntN').textContent = col[id].count; } };
+  $('#del').onclick = () => {
+    $('#del').outerHTML = '<span>¿Seguro? <button class="btn red" id="del2">Sí, quitar</button></span>';
+    $('#del2').onclick = () => { setCount(id, 0); closeDlg(); };
+  };
+  $('#ok').onclick = closeDlg;
+}
+
+/* ---------- colecciones y faltantes ---------- */
+let openSet = null, setFilter = 'all', setData = null;
+function setRow(s, have) {
+  const tot = s.cardCount?.official || s.cardCount?.total || 0;
+  const pct = tot ? Math.min(100, Math.round(have / tot * 100)) : 0;
+  return `<button class="set" data-set="${esc(s.id)}">
+    ${s.logo ? `<img src="${esc(s.logo)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=lg>${esc(s.id)}</span>'">` : `<span class="lg">${esc(s.id)}</span>`}
+    <span><b>${esc(s.name)}</b><small>${have ? `Tenés ${have} de ${tot}` : `${tot} cartas`}</small>${have ? `<span class="bar" style="margin-top:6px;display:block"><i style="width:${pct}%"></i></span>` : ''}</span>
+    ${have ? `<span class="pc">${pct}%</span>` : '<span></span>'}</button>`;
+}
+function haveBySet() {
+  const m = new Map();
+  for (const c of Object.values(col)) m.set(c.set.id, (m.get(c.set.id) || 0) + 1);
+  return m;
+}
+async function renderSets() {
+  if (openSet) return renderSetView();
+  $('#setsList').classList.remove('hidden'); $('#setView').classList.add('hidden');
+  const hv = haveBySet();
+  // las mías, aun sin conexión
+  const mine = [...hv.keys()].map(id => {
+    const c = Object.values(col).find(x => x.set.id === id);
+    return {id, name: c.set.name, logo: c.set.logo, cardCount: {official: c.set.official, total: c.set.total}};
+  });
+  $('#mySets').innerHTML = mine.length ? '<h3>Tus colecciones</h3>' + mine.map(s => setRow(s, hv.get(s.id))).join('') : '';
+  $('#allSets').innerHTML = '<p><span class="spin"></span> Cargando colecciones…</p>';
+  try {
+    const sets = await allSets();
+    const q = norm($('#setQ').value);
+    const list = sets.filter(s => !q || norm(s.name).includes(q) || norm(s.enName).includes(q) || norm(s.id).includes(q));
+    $('#allSets').innerHTML = list.slice(0, 60).map(s => setRow(s, hv.get(s.id) || 0)).join('') || '<p class="empty">No encontré esa colección.</p>';
+  } catch (e) { $('#allSets').innerHTML = offlineMsg; }
+}
+$('#setQ').addEventListener('input', () => { clearTimeout(window._sq); window._sq = setTimeout(renderSets, 250); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-set]');
+  if (!b) return;
+  openSet = b.dataset.set; setFilter = 'miss'; setData = null;
+  renderSetView(); window.scrollTo(0, 0);
+});
+async function renderSetView() {
+  $('#setsList').classList.add('hidden');
+  const v = $('#setView'); v.classList.remove('hidden');
+  if (!setData || setData.id !== openSet) {
+    v.innerHTML = '<button class="back" id="back">‹ Volver</button><p><span class="spin"></span> Cargando cartas…</p>';
+    $('#back').onclick = closeSet;
+    try { setData = await setDetail(openSet); } catch (e) { v.innerHTML = '<button class="back" id="back">‹ Volver</button>' + offlineMsg; $('#back').onclick = closeSet; return; }
+  }
+  const d = setData;
+  const cards = (d.cards || []).slice().sort((a, b) => numOf(a.localId) - numOf(b.localId));
+  const have = cards.filter(c => col[c.id]).length;
+  const tot = cards.length;
+  const pct = tot ? Math.round(have / tot * 100) : 0;
+  const shown = cards.filter(c => setFilter === 'all' || (setFilter === 'miss' ? !col[c.id] : col[c.id]));
+  picks.set = [];
+  v.innerHTML = `<button class="back" id="back">‹ Volver</button>
+    <div class="sethead">${d.logo ? `<img src="${esc(d.logo)}.webp" alt="${esc(d.name)}" onerror="this.remove()">` : ''}<h2 style="margin:0">${esc(d.name)}</h2>
+    <p style="margin:0"><b>Tenés ${have} de ${tot}</b> · te faltan ${tot - have}</p><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="row" style="margin-bottom:12px" role="group" aria-label="Filtro">
+      <button class="chip" data-f="miss" aria-pressed="${setFilter === 'miss'}">Me faltan (${tot - have})</button>
+      <button class="chip" data-f="have" aria-pressed="${setFilter === 'have'}">Tengo (${have})</button>
+      <button class="chip" data-f="all" aria-pressed="${setFilter === 'all'}">Todas</button></div>
+    ${have === tot && tot ? '<p class="panel" style="text-align:center;font-weight:600">¡Completaste la colección! 🏆</p>' : ''}
+    <div class="grid">${shown.map(c => {
+      const o = col[c.id];
+      const i = picks.set.push({c: {...c, _setName: d.name}, s: d}) - 1;
+      return `<button class="c ${o ? '' : 'miss'}" ${o ? `data-own="${esc(c.id)}"` : `data-pick="set:${i}"`} aria-label="${esc(c.name)}${o ? '' : ', me falta'}">
+        <span class="im">${imgTag(imgUrl(c, 'low', d), c.name)}</span><span class="n">#${esc(c.localId)}</span>${o && o.count > 1 ? `<span class="x">${o.count}</span>` : ''}<span class="nm">${esc(c.name)}</span></button>`;
+    }).join('') || '<p class="muted">Nada para mostrar acá.</p>'}</div>`;
+  $('#back').onclick = closeSet;
+  v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { setFilter = b.dataset.f; renderSetView(); });
+}
+function closeSet() { openSet = null; setData = null; renderSets(); window.scrollTo(0, 0); }
+
+/* ---------- copia de seguridad ---------- */
+$('#openBackup').addEventListener('click', () => {
+  const last = localStorage.getItem('pk_lastbk');
+  const n = Object.keys(col).length;
+  openDlg(`<h3>Copia de seguridad</h3>
+    <p>Guardá un archivo con todas las cartas del álbum (${n} distintas), por si se borra la app o cambian de celular.</p>
+    <p class="muted">${last ? 'Última copia: ' + fecha(+last) : 'Todavía no guardaste ninguna copia.'}</p>
+    <div class="row" style="margin:12px 0"><button class="btn" id="bkSave">Guardar copia</button><button class="btn alt" id="bkLoad">Cargar copia</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    <p class="muted" id="bkMsg" style="font-size:14px"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn alt" id="bkClose">Cerrar</button></div>`);
+  $('#bkClose').onclick = closeDlg;
+  $('#bkSave').onclick = () => {
+    const d = new Date();
+    const blob = new Blob([JSON.stringify({app: 'mis-cartas-pokemon', v: 1, fecha: fecha(d), cartas: col}, null, 1)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cartas-pokemon-${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    localStorage.setItem('pk_lastbk', Date.now());
+    $('#bkMsg').textContent = 'Listo: el archivo quedó en Descargas.';
+  };
+  $('#bkLoad').onclick = () => $('#bkFile').click();
+  $('#bkFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const cartas = j.cartas || j;
+      let n = 0;
+      for (const [id, c] of Object.entries(cartas)) {
+        if (!c || typeof c !== 'object' || !c.name || !c.set) continue;
+        const cnt = Math.max(1, parseInt(c.count, 10) || 1);
+        if (col[id]) col[id].count = Math.max(col[id].count, cnt);
+        else col[id] = {...c, id, count: cnt, added: +c.added || Date.now()};
+        n++;
+      }
+      save(); refreshAll();
+      $('#bkMsg').textContent = `Listo: cargué ${n} cartas.`;
+    } catch (err) { $('#bkMsg').textContent = 'Ese archivo no es una copia del álbum.'; }
+  };
+});
+
+/* ---------- app instalable ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Mis cartas Pokémon",
+  "short_name": "Mis cartas",
+  "description": "Escaneá, guardá y completá tu colección de cartas Pokémon.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7e0",
+  "theme_color": "#e3350d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
