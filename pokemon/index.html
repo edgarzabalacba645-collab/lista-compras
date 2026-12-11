@@ -91,6 +91,12 @@ dialog::backdrop{background:rgba(29,44,94,.6)}
 @keyframes sp{to{transform:rotate(360deg)}}
 .more{display:block;margin:14px auto}
 .hidden{display:none!important}
+.nform{display:flex;gap:8px;align-items:center;margin:6px 0 12px}
+.nform input{width:5.2em;font-size:22px;font-weight:600;text-align:center;min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff}
+.nform input:focus{border-color:var(--blue);outline:none}
+.nform span{font-size:28px;font-weight:700}
+.howto{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;font-size:15px}
+.howto svg{width:96px;height:auto}
 .tip{background:#e8f1fb;border-radius:14px;padding:10px 12px;font-size:15px;margin:8px 0 14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -108,7 +114,7 @@ dialog::backdrop{background:rgba(29,44,94,.6)}
     <h2>¡Sumá una carta!</h2>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     <button class="big" id="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Sacar foto a la carta</button>
-    <p class="tip">Poné la carta derecha, sobre la mesa y con buena luz. Que se vea bien el nombre de arriba y el número de abajo (por ejemplo <b>025/198</b>).</p>
+    <p class="tip">Poné la carta derecha, sobre la mesa y con buena luz. Acercate para que la carta ocupe casi toda la foto.</p>
 
     <div id="scanBox" class="hidden">
       <div class="panel photo">
@@ -122,8 +128,16 @@ dialog::backdrop{background:rgba(29,44,94,.6)}
       <div id="scanRes"></div>
     </div>
 
+    <h3>¿No la leyó? Cargala con el número</h3>
+    <div class="panel howto">
+      <svg viewBox="0 0 126 176" aria-hidden="true"><rect x="3" y="3" width="120" height="170" rx="9" fill="#ffcb05" stroke="#1d2c5e" stroke-width="3"/><rect x="12" y="12" width="102" height="152" rx="4" fill="#fff7e0"/><rect x="14" y="14" width="58" height="16" rx="4" fill="#e3350d"/><text x="43" y="26" font-size="11" font-family="Fredoka,sans-serif" fill="#fff" text-anchor="middle" font-weight="700">NOMBRE</text><rect x="18" y="36" width="90" height="60" rx="3" fill="#cfe1f3"/><rect x="18" y="104" width="90" height="6" rx="3" fill="#e5dcc0"/><rect x="18" y="116" width="70" height="6" rx="3" fill="#e5dcc0"/><rect x="14" y="146" width="50" height="15" rx="4" fill="#2a75bb"/><text x="39" y="157" font-size="10" font-family="Fredoka,sans-serif" fill="#fff" text-anchor="middle" font-weight="700">25/102</text></svg>
+      <p style="margin:0">El <b style="color:var(--red)">nombre</b> está arriba, a la izquierda.<br>El <b style="color:var(--blue)">número</b> está abajo, en un rincón, en letra chiquita. Tiene dos partes, por ejemplo <b>25 / 102</b>.</p>
+    </div>
+    <form class="nform" id="nForm"><input id="nNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="25" aria-label="Número de la carta"><span>/</span><input id="nTot" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="102" aria-label="Total de la colección"><button class="btn" type="submit">Buscar</button></form>
+    <div id="nRes"></div>
+
     <h3>O buscala por nombre</h3>
-    <form class="search" id="sForm"><input id="sInput" type="search" placeholder="Ej: Pikachu" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Buscar</button></form>
+    <form class="search" id="sForm"><input id="sInput" type="search" placeholder="Escribí el nombre, ej: Pika" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Buscar</button></form>
     <div id="sRes"></div>
   </section>
 
@@ -334,12 +348,49 @@ $('#sForm').addEventListener('submit', async e => {
     sLast = await searchName(q); sMax = 24; renderSearch();
   } catch (err) { $('#sRes').innerHTML = offlineMsg; }
 });
+let sT;
+$('#sInput').addEventListener('input', () => {
+  clearTimeout(sT);
+  const q = $('#sInput').value.trim();
+  if (q.length < 3) return;
+  sT = setTimeout(async () => {
+    try { const r = await searchName(q); if ($('#sInput').value.trim() === q) { sLast = r; sMax = 24; renderSearch(); } } catch (e) {}
+  }, 450);
+});
 function renderSearch() {
   if (!sLast.length) { $('#sRes').innerHTML = '<p class="empty">No encontré cartas con ese nombre. Probá escribirlo distinto.</p>'; return; }
   $('#sRes').innerHTML = `<p class="muted">Encontré ${sLast.length}. Tocá la que se parece a la tuya.</p>` + pickGrid(sLast.slice(0, sMax), null, 's') +
     (sLast.length > sMax ? '<button class="btn alt more" id="sMore">Ver más</button>' : '');
   const m = $('#sMore'); if (m) m.onclick = () => { sMax += 24; renderSearch(); };
 }
+
+/* ---------- carga por número ---------- */
+async function findByNumber(num, tot) {
+  const sets = await allSets();
+  let ss;
+  if (tot) ss = sets.filter(s => s.cardCount?.official === tot || s.cardCount?.total === tot);
+  else { const mine = new Set(Object.values(col).map(c => c.set.id)); ss = sets.filter(s => mine.has(s.id)); }
+  const det = await Promise.all(ss.slice(0, 20).map(s => setDetail(s.id).catch(() => null)));
+  const out = [];
+  for (const d of det) if (d) for (const c of d.cards || []) if (numOf(c.localId) === num) out.push({...c, _set: d, _setName: d.name});
+  return out;
+}
+$('#nForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const num = parseInt($('#nNum').value, 10), tot = parseInt($('#nTot').value, 10) || 0;
+  const box = $('#nRes');
+  if (!num) { box.innerHTML = '<p>Escribí el primer número de la carta (el de antes de la barra).</p>'; $('#nNum').focus(); return; }
+  document.activeElement.blur();
+  box.innerHTML = '<p><span class="spin"></span> Buscando…</p>';
+  try {
+    const r = await findByNumber(num, tot);
+    if (r.length) { box.innerHTML = `<p class="muted">Hay ${r.length} carta${r.length > 1 ? 's' : ''} con el número ${num}${tot ? ' de ' + tot : ''}. Tocá la que es igual a la tuya.</p>` + pickGrid(r, null, 'n'); return; }
+    box.innerHTML = tot
+      ? `<p>No encontré ninguna carta ${num}/${tot}. Las cartas de imitación a veces traen el número cambiado: probá buscarla por nombre acá abajo, o buscala en <button class="back" data-go="sets" style="min-height:0">Colecciones</button>.</p>`
+      : '<p>Escribí también el segundo número (el de después de la barra) así sé de qué colección es.</p>';
+  } catch (err) { box.innerHTML = offlineMsg; }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
 
 /* ---------- escaneo (foto + lectura de texto) ---------- */
 $('#shoot').addEventListener('click', () => $('#cam').click());
@@ -358,7 +409,7 @@ function loadImg(file) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
 }
 function toCanvas(img, sx, sy, sw, sh, maxW) {
-  const k = Math.min(1, maxW / sw) * (sw < 700 ? 2 : 1);
+  const k = Math.min(3, maxW / sw);
   const c = document.createElement('canvas');
   c.width = Math.round(sw * k); c.height = Math.round(sh * k);
   const x = c.getContext('2d');
@@ -367,14 +418,25 @@ function toCanvas(img, sx, sy, sw, sh, maxW) {
   return c;
 }
 const STOP = new Set(['basic', 'basico', 'stage', 'fase', 'pokemon', 'trainer', 'entrenador', 'weakness', 'debilidad', 'resistance', 'resistencia', 'retreat', 'retirada', 'illus', 'ability', 'habilidad', 'evolves', 'evoluciona', 'damage', 'dano', 'energy', 'energia', 'attack', 'ataque', 'from', 'your', 'this', 'that', 'with', 'each', 'card', 'carta', 'cartas', 'turn', 'turno', 'opponent', 'rival', 'bench', 'banca', 'active', 'activo', 'flip', 'coin', 'moneda', 'heads', 'cara', 'discard', 'descarta', 'pokémon', 'tera', 'item', 'objeto', 'supporter', 'partidario', 'stadium', 'estadio', 'nintendo', 'creatures', 'game', 'freak', 'rule', 'regla']);
-function nameTokens(text) {
+function nameTokens(text, anyCase) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6);
   const out = [];
-  for (const l of lines) for (const w of l.split(/[^A-Za-zÁÉÍÓÚáéíóúÑñ'.-]+/)) {
+  for (const l of lines) for (const w of l.split(/[^A-Za-zÁÉÍÓÚáéíóúÑñ'-]+/)) {
     const n = norm(w);
-    if (n.length >= 4 && /^[A-ZÁÉÍÓÚÑ]/.test(w) && !STOP.has(n) && !out.includes(w)) out.push(w);
+    if (n.length >= 4 && (anyCase || /^[A-ZÁÉÍÓÚÑ]/.test(w)) && !STOP.has(n) && !out.some(o => norm(o) === n)) out.push(w);
   }
   return out.slice(0, 4);
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; let p = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[n];
+}
+// qué tan parecido es lo leído al nombre de la carta (0 a 1), tolera letras mal leídas
+function sim(token, name) {
+  const t = norm(token); let best = 0;
+  for (const w of String(name).split(/\s+/)) { const n = norm(w); if (n.length < 3) continue; best = Math.max(best, 1 - lev(t, n) / Math.max(t.length, n.length)); }
+  return best;
 }
 async function scan(file) {
   $('#scanBox').classList.remove('hidden');
@@ -387,27 +449,34 @@ async function scan(file) {
   try { img = await loadImg(file); } catch (e) { msg('No pude abrir la foto. Probá sacarla de nuevo.'); return; }
   $('#shot').src = img.src;
   $('#scanBox').scrollIntoView({behavior: 'smooth', block: 'start'});
-  let full = '', foot = '';
+  let full = '', foot = '', top = '';
   try {
     let stage = 0;
-    const w = await getWorker(p => bar(stage * 0.5 + p * 0.5));
+    const w = await getWorker(p => bar((stage + p) / 3));
     const W = img.naturalWidth, H = img.naturalHeight;
+    const setP = p => Promise.resolve().then(() => w.setParameters(p)).catch(() => {});
     msg('<span class="spin"></span> Leyendo el nombre…');
-    full = (await w.recognize(toCanvas(img, 0, 0, W, H, 1400))).data.text;
+    await setP({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
+    top = (await w.recognize(toCanvas(img, 0, 0, W * 0.8, H * 0.17, 1600))).data.text;
     stage = 1;
     msg('<span class="spin"></span> Leyendo el número…');
-    const fy = Math.round(H * 0.78);
-    foot = (await w.recognize(toCanvas(img, 0, fy, W, H - fy, 1400))).data.text;
+    const fy = Math.round(H * 0.84);
+    await setP({tessedit_char_whitelist: '0123456789/ ', tessedit_pageseg_mode: '6'});
+    foot = (await w.recognize(toCanvas(img, 0, fy, W, H - fy, 1800))).data.text;
+    await setP({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
+    stage = 2;
+    full = (await w.recognize(toCanvas(img, 0, 0, W, H, 1400))).data.text;
     bar(1);
   } catch (e) {
     msg('No pude leer la foto (¿hay internet?). Buscala por nombre acá abajo.');
     $('#sInput').focus();
     return;
   }
-  const all = full + '\n' + foot;
+  const all = top + '\n' + full + '\n' + foot;
   const m = (foot.match(/(\d{1,3})\s*\/\s*(\d{2,3})/) || all.match(/(\d{1,3})\s*\/\s*(\d{2,3})/));
   const num = m ? +m[1] : null, tot = m ? +m[2] : null;
-  const toks = nameTokens(full);
+  if (m) { $('#nNum').value = num; $('#nTot').value = tot; }
+  const toks = [...nameTokens(top, true), ...nameTokens(full)].filter((t, i, a) => a.findIndex(x => norm(x) === norm(t)) === i).slice(0, 4);
   $('#scanRead').textContent = 'Leí: ' + (toks.length ? toks.join(', ') : 'ningún nombre') + (m ? ` · número ${num}/${tot}` : '');
   msg('<span class="spin"></span> Buscando cuál es…');
   try {
@@ -415,7 +484,7 @@ async function scan(file) {
     bar(1);
     if (!cands.length) {
       msg('<b>No la reconocí.</b>');
-      $('#scanRes').innerHTML = '<p>Escribí el nombre del Pokémon acá abajo y elegí la carta que más se parezca.</p>';
+      $('#scanRes').innerHTML = '<p>Cargala con el número o el nombre, acá abajo.</p>';
       if (toks[0]) { $('#sInput').value = toks[0]; }
       return;
     }
@@ -440,12 +509,13 @@ async function findCandidates(text, toks, num, tot) {
     const det = await Promise.all(ss.map(s => setDetail(s.id).catch(() => null)));
     for (const d of det) if (d) for (const c of d.cards || []) if (numOf(c.localId) === num) add(c, 2, d);
   }
-  // 2) por nombre leído
-  const lists = await Promise.all(toks.map(t => searchName(t).catch(() => [])));
-  lists.forEach(list => {
-    for (const c of list.slice(0, 80)) {
-      if (!T.includes(norm(c.name).slice(0, 5))) continue;
-      add(c, 1);
+  // 2) por nombre leído (aunque tenga letras mal leídas)
+  const lists = await Promise.all(toks.map(t => searchName(norm(t).slice(0, 4)).catch(() => [])));
+  lists.forEach((list, i) => {
+    for (const c of list) {
+      const sc = sim(toks[i], c.name);
+      if (sc < 0.6) continue;
+      add(c, 1 + sc * 2);
       if (num && numOf(c.localId) === num) add(c, 2);
     }
   });
@@ -506,7 +576,7 @@ function ownDlg(id) {
 }
 
 /* ---------- colecciones y faltantes ---------- */
-let openSet = null, setFilter = 'all', setData = null;
+let openSet = null, setFilter = 'all', setData = null, setNum = '';
 function setRow(s, have) {
   const tot = s.cardCount?.official || s.cardCount?.total || 0;
   const pct = tot ? Math.min(100, Math.round(have / tot * 100)) : 0;
@@ -542,7 +612,7 @@ $('#setQ').addEventListener('input', () => { clearTimeout(window._sq); window._s
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-set]');
   if (!b) return;
-  openSet = b.dataset.set; setFilter = 'miss'; setData = null;
+  openSet = b.dataset.set; setFilter = 'miss'; setData = null; setNum = '';
   renderSetView(); window.scrollTo(0, 0);
 });
 async function renderSetView() {
@@ -558,7 +628,8 @@ async function renderSetView() {
   const have = cards.filter(c => col[c.id]).length;
   const tot = cards.length;
   const pct = tot ? Math.round(have / tot * 100) : 0;
-  const shown = cards.filter(c => setFilter === 'all' || (setFilter === 'miss' ? !col[c.id] : col[c.id]));
+  const n = parseInt(setNum, 10);
+  const shown = n ? cards.filter(c => numOf(c.localId) === n) : cards.filter(c => setFilter === 'all' || (setFilter === 'miss' ? !col[c.id] : col[c.id]));
   picks.set = [];
   v.innerHTML = `<button class="back" id="back">‹ Volver</button>
     <div class="sethead">${d.logo ? `<img src="${esc(d.logo)}.webp" alt="${esc(d.name)}" onerror="this.remove()">` : ''}<h2 style="margin:0">${esc(d.name)}</h2>
@@ -567,15 +638,18 @@ async function renderSetView() {
       <button class="chip" data-f="miss" aria-pressed="${setFilter === 'miss'}">Me faltan (${tot - have})</button>
       <button class="chip" data-f="have" aria-pressed="${setFilter === 'have'}">Tengo (${have})</button>
       <button class="chip" data-f="all" aria-pressed="${setFilter === 'all'}">Todas</button></div>
+    <form class="search" id="sgForm"><input id="sgNum" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Buscar por número (ej: 25)" value="${esc(setNum)}" autocomplete="off"><button class="btn" type="submit">Ver</button>${setNum ? '<button class="btn alt" type="button" id="sgClr">Todas</button>' : ''}</form>
     ${have === tot && tot ? '<p class="panel" style="text-align:center;font-weight:600">¡Completaste la colección! 🏆</p>' : ''}
     <div class="grid">${shown.map(c => {
       const o = col[c.id];
       const i = picks.set.push({c: {...c, _setName: d.name}, s: d}) - 1;
       return `<button class="c ${o ? '' : 'miss'}" ${o ? `data-own="${esc(c.id)}"` : `data-pick="set:${i}"`} aria-label="${esc(c.name)}${o ? '' : ', me falta'}">
         <span class="im">${imgTag(imgUrl(c, 'low', d), c.name)}</span><span class="n">#${esc(c.localId)}</span>${o && o.count > 1 ? `<span class="x">${o.count}</span>` : ''}<span class="nm">${esc(c.name)}</span></button>`;
-    }).join('') || '<p class="muted">Nada para mostrar acá.</p>'}</div>`;
+    }).join('') || `<p class="muted">${n ? 'No hay una carta con ese número en esta colección.' : 'Nada para mostrar acá.'}</p>`}</div>`;
   $('#back').onclick = closeSet;
-  v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { setFilter = b.dataset.f; renderSetView(); });
+  v.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { setFilter = b.dataset.f; setNum = ''; renderSetView(); });
+  $('#sgForm').onsubmit = e => { e.preventDefault(); setNum = $('#sgNum').value.trim(); renderSetView(); };
+  const clr = $('#sgClr'); if (clr) clr.onclick = () => { setNum = ''; renderSetView(); };
 }
 function closeSet() { openSet = null; setData = null; renderSets(); window.scrollTo(0, 0); }
 

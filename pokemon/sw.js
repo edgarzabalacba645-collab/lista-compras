@@ -1,5 +1,5 @@
 // Guarda la app y lo ya visto para que ande aunque haya poca señal.
-const APP = 'pk-app-v1', DATA = 'pk-data-v1', IMG = 'pk-img-v1';
+const APP = 'pk-app-v2', DATA = 'pk-data-v1', IMG = 'pk-img-v1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
